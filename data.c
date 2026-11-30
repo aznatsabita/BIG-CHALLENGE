@@ -90,8 +90,14 @@ void simpanBiner(struct DataKata data[], int jumlah_data) {
         printf("Gagal membuat file biner.\n");
         return;
     }
+    /* header: jumlah kata unik yang diawali huruf a-z */
     int total_kata = 0;
-    fwrite(&jumlah_data, sizeof(int), 1, file_bin);
+    for (int i = 0; i < jumlah_data; i++) {
+        if (data[i].kata[0] >= 'a' && data[i].kata[0] <= 'z') {
+            total_kata++;
+        }
+    }
+    fwrite(&total_kata, sizeof(int), 1, file_bin);
     for (char huruf = 'a'; huruf <= 'z'; huruf++) {
         int jumlah_huruf = 0;
         for (int i = 0; i < jumlah_data; i++) {
@@ -117,7 +123,7 @@ void cariKata(void) {
     printf("Masukkan kata yang ingin dicari: ");
     scanf("%99s", kata_cari);
     for (int i = 0; kata_cari[i] != '\0'; i++) {
-        kata_cari[i] = tolower(kata_cari[i]);
+        kata_cari[i] = tolower((unsigned char)kata_cari[i]);
     }
     FILE *file_bin = fopen("data.bin", "rb");
     if (file_bin == NULL) {
@@ -127,6 +133,7 @@ void cariKata(void) {
     int total_kata;
     fread(&total_kata, sizeof(int), 1, file_bin);
     int ditemukan = 0;
+    char huruf_cari = 0;
     int frekuensi_cari = 0;
     int peringkat = 0;
 
@@ -148,17 +155,17 @@ void cariKata(void) {
 
             if (strcmp(kata, kata_cari) == 0) {
                 ditemukan = 1;
+                huruf_cari = huruf;
                 frekuensi_cari = frekuensi;
                 peringkat = i + 1;
             }   
         }
     }
     if (ditemukan) {
-        printf("Kata ditemukan!\n");
-        printf("Frekuensi: %d\n", frekuensi_cari);
-        printf("Peringkat: %d\n", peringkat);
+        printf("%s: abjad %c, frekuensi %d, peringkat ke-%d\n",
+               kata_cari, huruf_cari, frekuensi_cari, peringkat);
     } else {
-        printf("Kata tidak ditemukan.\n");
+        printf("Kata '%s' tidak ditemukan.\n", kata_cari);
     }
     fclose(file_bin);
 }
@@ -177,14 +184,12 @@ void tampilBiner(void) {
         printf("Input tidak valid. Masukkan angka 1-20: ");
         scanf("%d", &n);
     }
-    int total_semua = 0;
     for (int h = 0; h < 26; h++) {
         char huruf;
         int jumlah_huruf;
 
         fread(&huruf, sizeof(char), 1, file_bin);
         fread(&jumlah_huruf, sizeof(int), 1, file_bin);
-        total_semua += jumlah_huruf;
         printf("\n%c\n{", huruf);
 
         if (jumlah_huruf == 0) {
@@ -208,6 +213,6 @@ void tampilBiner(void) {
             printf("}\n");
         }
     }
-    printf("\nTotal kata unik: %d\n", total_semua);
+    printf("\nTotal kata unik: %d\n", total_kata);
     fclose(file_bin);
 }
